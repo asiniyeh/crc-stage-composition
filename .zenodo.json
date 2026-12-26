@@ -1,5 +1,5 @@
 {
-  "title": "Analysis code: stage-associated gene expression in colorectal cancer reflects tumour composition",
+  "title": "Analysis code: stromal expression programs, tumor purity and stage-associated gene expression in colorectal cancer",
   "upload_type": "software",
   "license": "MIT",
   "creators": [
@@ -11,6 +11,14 @@
     {
       "name": "Al-Shehri, Saad S.",
       "affiliation": "Taif University, Saudi Arabia"
+    },
+    {
+      "name": "Al-Zyoud, Walid A.",
+      "affiliation": "German Jordanian University, Jordan"
+    },
+    {
+      "name": "Gagaa, Marwan H.",
+      "affiliation": "Washington State University, USA"
     }
   ],
   "keywords": [
@@ -21,5 +29,5 @@
     "TCGA",
     "GEO"
   ],
-  "description": "R pipeline reproducing all analyses, figures and supplementary tables: TCGA-COAD/READ download, ESTIMATE and CMS composition, DESeq2 models with and without composition adjustment, Hallmark GSEA, external validation in GSE39582 and GSE17536, random-effects meta-analysis, survival models, LASSO stage classifier and limma-voom sensitivity analyses."
+  "description": "R and Python pipeline reproducing all analyses, figures and supplementary tables of the manuscript, version 1.2.0. See README for changes from version 1.1.0."
 }

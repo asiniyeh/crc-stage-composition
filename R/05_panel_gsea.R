@@ -50,6 +50,16 @@ run_gsea <- function(res, label) {
 gs <- bind_rows(run_gsea(A, "A unadjusted"), run_gsea(B, "B adjusted"))
 save_table(gs %>% select(model, pathway, NES, pval, padj, size, leadingEdge), "gsea_hallmark")
 
+# v1.2.0: camera, which allows for correlation between genes in a set (preranked GSEA does not)
+suppressPackageStartupMessages({library(limma); library(edgeR)})
+tcga <- readRDS(file.path(DIR_DATA, "tcga.rds")); cl <- v$clin
+cn <- tcga$counts[B$ensg, cl$sample_id]; dge <- calcNormFactors(DGEList(cn))
+XA <- model.matrix(~ site + stage_group, cl); XB <- model.matrix(~ site + side + cms + stromal_z + immune_z + stage_group, cl)
+idx <- ids2indices(pathways, B$symbol)
+cam <- bind_rows(lapply(list(`A unadjusted` = XA, `B adjusted` = XB), function(X) {
+  vv <- voom(dge, X); as_tibble(camera(vv, idx, X, contrast = ncol(X), inter.gene.cor = NA), rownames = "pathway") }), .id = "model")
+save_table(cam, "camera_hallmark")
+
 keep_paths <- gs %>% group_by(pathway) %>% filter(any(padj < FDR_CUTOFF)) %>% pull(pathway) %>% unique()
 pd <- gs %>% filter(pathway %in% keep_paths) %>%
   mutate(pathway = gsub("_", " ", sub("^HALLMARK_", "", pathway)),
@@ -61,5 +71,5 @@ p <- ggplot(pd, aes(model, pathway)) +
   scale_shape_manual(values = c(`TRUE` = 16, `FALSE` = 1), labels = c(`TRUE` = "FDR < 0.05", `FALSE` = "not significant")) +
   labs(x = NULL, y = NULL, shape = NULL, size = "-log10 FDR",
        title = "Hallmark pathways, late vs early stage")
-save_fig(p, "fig4_hallmark_gsea", width = 7.5, height = max(4, 0.25 * length(keep_paths) + 2))
+# figure drawn by 14_figures.R
 message("\n05 done.")

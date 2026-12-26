@@ -30,33 +30,32 @@ for x, t in [(2, "Discovery: TCGA-COAD/READ (RNA-seq)"), (40, "Validation: GSE39
 # TCGA column
 box(2, 58, 30, 7, "701 RNA-seq samples\nopen-access STAR counts")
 arrow(17, 58, 17, 53.6); excl(19, 55.8, "− 54 normal / recurrent / metastatic")
-box(2, 46, 30, 7, "647 primary tumours")
+box(2, 46, 30, 7, "647 primary tumors")
 arrow(17, 46, 17, 41.6); excl(19, 43.8, "− 23 repeat aliquots")
 box(2, 34, 30, 7, "624 patients")
 arrow(17, 34, 17, 29.6); excl(19, 31.8, "− 23 stage missing")
-box(2, 22, 30, 7, "601 tumours with stage I–IV\nTable 1, Figure 2", fc="#EAF2FA", ec="#0B4F8A")
-arrow(17, 22, 17, 17.6); excl(19, 19.8, "− 104 side / CMS / score missing")
-box(2, 6, 30, 11, "497 tumours (267 early, 230 late)\nDESeq2 model A vs model B\npanel, GSEA, classifier training\nsensitivity analyses S1–S5", fc="#EAF2FA", ec="#0B4F8A")
+box(2, 22, 30, 7, "601 tumors with stage I–IV\nTable 1, Figure 2", fc="#EAF2FA", ec="#0B4F8A")
+arrow(17, 22, 17, 17.6); excl(19, 19.8, "− 104 tumor side not recorded")
+box(2, 6, 30, 11, "497 tumors (267 early, 230 late)\nDESeq2 model A vs model B\npanel, GSEA, classifier training\ncomposition analyses (Figure 5)", fc="#EAF2FA", ec="#0B4F8A")
 
 # GSE39582
 box(40, 58, 30, 7, "585 samples")
-arrow(55, 58, 55, 47.6); excl(57, 52.8, "− 19 non-tumoral mucosa")
-box(40, 40, 30, 7, "566 colon tumours")
+arrow(55, 58, 55, 47.6); excl(57, 52.8, "− 19 non-tumor mucosa")
+box(40, 40, 30, 7, "566 colon tumors")
 arrow(55, 40, 55, 29.6); excl(57, 34.8, "− 4 stage 0")
-box(40, 22, 30, 7, "562 tumours with stage I–IV\nTable 1, Figure 2", fc="#FDF1E6", ec="#B35C00")
+box(40, 22, 30, 7, "562 tumors with stage I–IV\nTable 1, Figure 2", fc="#FDF1E6", ec="#B35C00")
 
 # GSE17536
 box(76, 58, 30, 7, "177 samples")
 arrow(91, 58, 91, 29.6)
-box(76, 22, 30, 7, "177 tumours with stage I–IV\nTable 1, Figure 2", fc="#FDF1E6", ec="#B35C00")
+box(76, 22, 30, 7, "177 tumors with stage I–IV\nTable 1, Figure 2", fc="#FDF1E6", ec="#B35C00")
 
 # validation box spanning both array cohorts
-box(40, 6, 66, 11, "External validation (limma, same adjustment)\npanel replication and meta-analysis (Figure 5)\nfrozen classifier (Figure S1) · panel score vs RFS / OS (Table 3, Figure 6)",
+box(40, 6, 66, 11, "External validation (limma)\nattenuation, pathways (Figure 4) and panel replication (Figure 6)\nfrozen classifier (Figure S1) · panel score vs RFS / OS (Table 4, Figure 7)",
     fc="#FDF1E6", ec="#B35C00")
 arrow(55, 22, 55, 17.6); arrow(91, 22, 91, 17.6)
 arrow(32, 11.5, 39.3, 11.5)
 ax.text(35.6, 13.2, "frozen\npanel", fontsize=7.5, ha="center", color="#555555")
 
 plt.savefig(out + ".png", dpi=300, bbox_inches="tight")
-plt.savefig(out + ".pdf", bbox_inches="tight")
 print("saved", out)

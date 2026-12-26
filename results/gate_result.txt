@@ -1,0 +1,1 @@
+GATE: 358 genes significant in model B; 323 pass the stroma filter and form the panel.

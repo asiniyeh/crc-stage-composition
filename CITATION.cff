@@ -1,10 +1,10 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite the associated article."
-title: "Analysis code: stage-associated gene expression in colorectal cancer reflects tumour composition"
+title: "Analysis code: stromal expression programs, tumor purity and stage-associated gene expression in colorectal cancer"
 type: software
 license: MIT
-version: 1.1.0
-date-released: 2026-11-15
+version: 1.2.0
+date-released: 2026-12-26
 authors:
   - family-names: "Abu Siniyeh"
     given-names: "Ahmad"
@@ -13,4 +13,10 @@ authors:
   - family-names: "Al-Shehri"
     given-names: "Saad S."
     affiliation: "Department of Laboratories Science, College of Applied Medical Sciences, Taif University, Saudi Arabia"
+  - family-names: "Al-Zyoud"
+    given-names: "Walid A."
+    affiliation: "School of Applied Medical Sciences, German Jordanian University, Jordan"
+  - family-names: "Gagaa"
+    given-names: "Marwan H."
+    affiliation: "School of Molecular Biosciences, Washington State University, USA"
 keywords: [colorectal cancer, tumour stage, tumour purity, consensus molecular subtypes, TCGA, GEO]

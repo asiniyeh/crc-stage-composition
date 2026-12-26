@@ -55,14 +55,17 @@ cnt <- cnt[keep_type & keep_expr, ]
 g <- g[match(rownames(cnt), g$ensg), ]
 message("Genes analysed: ", nrow(cnt))
 
-run_deseq <- function(design, label) {
+# v1.2.0: outlier replacement is switched off in BOTH models. DESeq2 (< 1.55.6) replaces outlier counts only when
+# at least 7 samples share a design row, which is true for model A but never for model B (continuous scores), so the
+# default would treat the two models differently. replace = TRUE reproduces v1.1.0 and is kept as a sensitivity check.
+run_deseq <- function(design, label, replace = FALSE) {
   message("\n-- DESeq2 ", label, ": ", deparse(design))
   cd <- as.data.frame(clin); rownames(cd) <- cd$sample_id
   stopifnot(identical(rownames(cd), colnames(cnt)))
   dds <- DESeqDataSetFromMatrix(cnt, colData = cd, design = design)
-  dds <- DESeq(dds, parallel = TRUE)
+  dds <- DESeq(dds, parallel = TRUE, minReplicatesForReplace = if (replace) 7 else Inf)
   coef <- "stage_group_late_vs_early"
-  res  <- results(dds, name = coef, parallel = TRUE)
+  res  <- if (replace) results(dds, name = coef, parallel = TRUE) else results(dds, name = coef, parallel = TRUE, cooksCutoff = FALSE)
   shr  <- lfcShrink(dds, coef = coef, type = "apeglm", parallel = TRUE)
   out <- tibble(
     ensg = rownames(res), symbol = g$gene_name, gene_type = g$gene_type,
@@ -78,6 +81,15 @@ save_table(A$res, "de_modelA")
 termsB <- c("site", intersect(c("side", "msi"), model_vars), "cms", "stromal_z", "immune_z", "stage_group")
 B <- run_deseq(reformulate(termsB), "model B (adjusted)")
 save_table(B$res, "de_modelB")
+
+# sensitivity: DESeq2 default outlier handling (as in v1.1.0)
+A0 <- run_deseq(~ site + stage_group, "model A, default outlier replacement", replace = TRUE)
+B0 <- run_deseq(reformulate(termsB), "model B, default outlier replacement", replace = TRUE)
+save_table(A0$res, "de_modelA_default"); save_table(B0$res, "de_modelB_default")
+loss <- function(a, b, lab) { s <- a$sig; fdr_ok <- !is.na(b$padj) & b$padj < FDR_CUTOFF; lfc_ok <- abs(b$log2FC) >= LFC_CUTOFF
+  tibble(analysis = lab, sig_A = sum(s), sig_B = sum(b$sig), lost = sum(s & !b$sig), pct_lost = 100 * mean(!b$sig[s]), new_B = sum(!s & b$sig),
+         lost_FDR_fails = sum(s & !fdr_ok), lost_only_effect_size = sum(s & fdr_ok & !lfc_ok)) }
+save_table(bind_rows(loss(A$res, B$res, "main (no outlier replacement)"), loss(A0$res, B0$res, "DESeq2 default (v1.1.0)")), "de_loss_by_criterion")
 
 # variance-stabilised expression for later scripts (from the adjusted model's size factors)
 vst_mat <- assay(vst(B$dds, blind = FALSE))
@@ -117,6 +129,5 @@ pc <- ggplot(cmp, aes(lfcA, lfcB, colour = category)) +
   labs(x = "log2 FC, model A (unadjusted)", y = "log2 FC, model B (adjusted)", colour = NULL,
        title = paste0("C  Effect of adjusting for ", paste(setdiff(model_vars, "stage_group"), collapse = ", "))) +
   theme(legend.position = "bottom")
-save_fig((volcano(A$res, "A  Unadjusted") | volcano(B$res, "B  Adjusted")) / pc,
-         "fig3_unadjusted_vs_adjusted", width = 11, height = 10)
+# figure drawn by 14_figures.R
 message("\n04 done.")

@@ -1,0 +1,10 @@
+cohort,step,n
+TCGA,All RNA-seq samples downloaded,701
+TCGA,Primary tumour samples,647
+TCGA,One sample per patient,624
+TCGA,Stage I-IV recorded,601
+GSE39582,All samples,585
+GSE39582,Tumour samples,566
+GSE39582,Stage I-IV recorded,562
+GSE17536,All samples,177
+GSE17536,Stage I-IV recorded,177

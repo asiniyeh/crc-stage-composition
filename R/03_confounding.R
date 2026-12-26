@@ -41,6 +41,11 @@ tests <- bind_rows(tests) %>% mutate(p_fdr = p.adjust(p, "BH"))
 save_table(tests, "confounding_tests")
 print(tests, n = Inf)
 
+
+# ---- tissue source site vs stage (TCGA); added in v1.2.0, previously run outside the archived code
+cl <- readRDS(file.path(DIR_DATA, "tcga.rds"))$clin; tss <- substr(cl$sample_id, 6, 7); set.seed(SEED)
+ts <- chisq.test(table(tss, cl$stage_group), simulate.p.value = TRUE, B = 10000)
+save_table(tibble(sites = length(unique(tss)), p_simulated = ts$p.value), "tissue_source_site")
 # ---- Figure 2 ----------------------------------------------------------------
 pa <- ggplot(scores, aes(stage4, stromal)) +
   geom_boxplot(outlier.size = 0.6, fill = "grey90") +
@@ -55,6 +60,6 @@ pc <- scores %>% count(cohort, stage4, cms) %>% group_by(cohort, stage4) %>% mut
   geom_col() + facet_wrap(~ cohort) +
   scale_y_continuous(labels = scales::percent) +
   scale_fill_manual(values = c(CMS1 = "#E69F00", CMS2 = "#0072B2", CMS3 = "#CC79A7", CMS4 = "#009E73", NC = "grey75")) +
-  labs(x = "AJCC stage", y = "Share of tumours", fill = "CMS", title = "C  Consensus molecular subtype by stage")
+  labs(x = "AJCC stage", y = "Share of tumors", fill = "CMS", title = "C  Consensus molecular subtype by stage")
 save_fig(pa / pb / pc, "fig2_composition_by_stage", width = 9, height = 11)
 message("\n03 done.")

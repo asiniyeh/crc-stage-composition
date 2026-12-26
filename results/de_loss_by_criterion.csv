@@ -1,0 +1,3 @@
+analysis,sig_A,sig_B,lost,pct_lost,new_B,lost_FDR_fails,lost_only_effect_size
+main (no outlier replacement),890,358,633,71.12359550561797,101,387,246
+DESeq2 default (v1.1.0),760,358,527,69.34210526315789,125,301,226

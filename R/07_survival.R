@@ -54,11 +54,14 @@ fit_cox <- function(d, time, event, covars, cohort, endpoint, subset) {
   s  <- summary(m)
   c0 <- if (!is.null(f0)) summary(coxph(f0, data = d))$concordance[1] else NA
   ph <- tryCatch(cox.zph(m)$table["score", "p"], error = function(e) NA)
+  zz <- cox.zph(m)$table
   tibble(cohort = cohort, endpoint = endpoint, subset = subset, adjusted_for = paste(covars, collapse = ", "),
          n = nrow(d), events = sum(d[[event]]),
          HR_per_SD = s$conf.int["score", "exp(coef)"], CI_low = s$conf.int["score", "lower .95"],
          CI_high = s$conf.int["score", "upper .95"], p = s$coefficients["score", "Pr(>|z|)"],
-         c_index_without_score = c0, c_index_with_score = s$concordance[1], PH_test_p = ph)
+         c_index_without_score = c0, c_index_with_score = s$concordance[1], PH_test_p = ph, PH_global_p = zz["GLOBAL", "p"],
+         PH_min_term = rownames(zz)[which.min(zz[rownames(zz) != "GLOBAL", "p"])], PH_min_p = min(zz[rownames(zz) != "GLOBAL", "p"]),
+         HR_detectable_80pct = exp((qnorm(0.975) + qnorm(0.8)) / sqrt(sum(d[[event]]))))
 }
 
 res <- list()
@@ -91,10 +94,5 @@ for (st in c("II", "III")) {
                          xlab = "Months", ylab = "Relapse-free survival",
                          title = paste0("GSE39582, stage ", st), risk.table.height = 0.25)
 }
-pdf(file.path(DIR_FIGS, "fig6_km_rfs.pdf"), width = 11, height = 6, onefile = FALSE)
-print(arrange_ggsurvplots(km, ncol = 2, nrow = 1, print = FALSE))
-dev.off()
-png(file.path(DIR_FIGS, "fig6_km_rfs.png"), width = 11, height = 6, units = "in", res = 300)
-print(arrange_ggsurvplots(km, ncol = 2, nrow = 1, print = FALSE))
-dev.off()
+# figure drawn by 14_figures.R
 message("\n07 done. The median split is for display only; Table 3 uses the continuous score.")

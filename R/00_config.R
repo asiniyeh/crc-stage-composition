@@ -3,7 +3,7 @@
 # Manuscript 1: stage-associated gene expression in colorectal cancer,
 # adjusted for tumour purity and consensus molecular subtype (CMS)
 # =============================================================================
-# Every threshold below was fixed in the study protocol BEFORE looking at data.
+# Thresholds come from the internal study protocol (not publicly registered).
 # If you change one, record the change and the reason in the manuscript.
 
 suppressPackageStartupMessages({
@@ -31,7 +31,7 @@ for (d in c(DIR_RAW, DIR_DATA, DIR_RESULTS, DIR_FIGS)) dir.create(d, showWarning
 TCGA_PROJECTS <- c("TCGA-COAD", "TCGA-READ")
 GEO_COHORTS   <- c("GSE39582", "GSE17536")
 
-# ---- pre-specified thresholds ----------------------------------------------
+# ---- protocol thresholds ----------------------------------------------
 FDR_CUTOFF        <- 0.05   # adjusted p-value for differential expression
 LFC_CUTOFF        <- 0.5    # minimum |log2 fold change|, late vs early stage
 STROMA_RHO_MAX    <- 0.4    # panel genes must have |Spearman rho| with stromal score below this
