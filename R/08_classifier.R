@@ -30,6 +30,7 @@ for (k in seq_len(CV_FOLDS)) { tr <- folds != k
 final <- cv.glmnet(zs(tc$vst[feat, cl$sample_id]), y, family = "binomial", alpha = 1, nfolds = CV_FOLDS, type.measure = "auc")
 cf <- as.matrix(coef(final, s = "lambda.1se")); g <- tibble(symbol = rownames(cf), coefficient = cf[, 1]) %>%
   filter(coefficient != 0, symbol != "(Intercept)") %>% arrange(desc(abs(coefficient))); save_table(g, "classifier_genes")
+save_table(tibble(term = c("(Intercept)", "lambda.1se"), value = c(cf["(Intercept)", 1], final$lambda.1se)), "classifier_intercept")
 calib <- function(yy, p) { lp <- qlogis(pmin(pmax(p, 1e-6), 1 - 1e-6)); f <- glm(yy ~ lp, family = binomial)
   c(slope = coef(f)[[2]], intercept = coef(glm(yy ~ offset(lp), family = binomial))[[1]]) }
 row <- function(lab, yy, p) { r <- roc(yy, p, quiet = TRUE, direction = "<"); ci <- ci.auc(r); cb <- calib(yy, p)

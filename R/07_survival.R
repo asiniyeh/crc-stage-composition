@@ -52,6 +52,10 @@ fit_cox <- function(d, time, event, covars, cohort, endpoint, subset) {
   f0 <- if (length(covars)) as.formula(paste0("Surv(", time, ", ", event, ") ~ ", paste(covars, collapse = " + "))) else NULL
   m  <- coxph(f, data = d)
   s  <- summary(m)
+  u  <- summary(coxph(as.formula(paste0("Surv(", time, ", ", event, ") ~ score")), data = d))
+  one <- function(x, model) tibble(cohort = cohort, endpoint = endpoint, subset = subset, model = model, n = x$n, events = x$nevent,
+    term = rownames(x$conf.int), HR = x$conf.int[, 1], CI_low = x$conf.int[, 3], CI_high = x$conf.int[, 4], p = x$coefficients[, "Pr(>|z|)"])
+  full_models[[length(full_models) + 1]] <<- bind_rows(one(u, "score alone"), one(s, "full model"))
   c0 <- if (!is.null(f0)) summary(coxph(f0, data = d))$concordance[1] else NA
   ph <- tryCatch(cox.zph(m)$table["score", "p"], error = function(e) NA)
   zz <- cox.zph(m)$table
@@ -64,7 +68,7 @@ fit_cox <- function(d, time, event, covars, cohort, endpoint, subset) {
          HR_detectable_80pct = exp((qnorm(0.975) + qnorm(0.8)) / sqrt(sum(d[[event]]))))
 }
 
-res <- list()
+res <- list(); full_models <- list()
 g <- cohorts$GSE39582$clin
 for (st in c("II", "III")) {
   res[[length(res) + 1]] <- fit_cox(filter(g, stage4 == st), "rfs_time", "rfs_event",
@@ -81,6 +85,7 @@ res[[length(res) + 1]] <- fit_cox(filter(s1, stage4 %in% c("II", "III")), "rfs_t
                                   c("stage4", "age", "sex"), "GSE17536", "DFS", "stage II-III")
 table3 <- bind_rows(res)
 save_table(table3, "table3_cox")
+save_table(bind_rows(full_models), "cox_full_models")   # score alone, and every covariate of the adjusted models
 print(table3)
 
 # ---- Figure 6: Kaplan-Meier, GSE39582 RFS, median split within stage ----------
